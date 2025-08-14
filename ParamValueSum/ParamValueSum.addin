@@ -1,0 +1,11 @@
+﻿<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>ParamValueSum</Name>
+    <Assembly>ParamValueSum.dll</Assembly>
+    <AddInId>76B229A4-C650-4334-B941-D9A7F305D23B</AddInId>
+    <FullClassName>ParamValueSum.Application</FullClassName>
+    <VendorId>Development</VendorId>
+    <VendorDescription></VendorDescription>
+    <VendorEmail></VendorEmail>
+  </AddIn>
+</RevitAddIns>

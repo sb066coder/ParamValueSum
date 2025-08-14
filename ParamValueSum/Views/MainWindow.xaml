@@ -1,0 +1,129 @@
+﻿<Window x:Class="ParamValueSum.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ParamValueSum" 
+        xmlns:conv="clr-namespace:ParamValueSum.Converters" 
+        xmlns:viewmodels="clr-namespace:ParamValueSum.ViewModels" 
+        xmlns:ComponentModel="clr-namespace:System.ComponentModel;assembly=WindowsBase"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=viewmodels:ViewModel}"
+        Title="Сумма параметров" 
+        Height="800" 
+        Width="550"
+        MinWidth="350"
+        >
+    <Window.Resources>
+        <conv:RoundConverter x:Key="RoundConverter" />
+        <conv:MultiplyConverter x:Key="MultiplyConverter" />
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"></RowDefinition>
+            <RowDefinition></RowDefinition>
+        </Grid.RowDefinitions>
+        <WrapPanel Grid.Row="0" Orientation="Horizontal">
+            <Button Content="Получить" Margin="8" Width="80" Height="24" Command="{Binding CalculateSum}"/>
+            
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Label Content="Округлить до" VerticalContentAlignment="Center"/>
+                <Border BorderBrush="{DynamicResource {x:Static SystemColors.WindowFrameBrushKey}}" 
+                        BorderThickness="2" Padding="5" CornerRadius="4">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="tbRoundBy" Text="{Binding RoundBy}" 
+                                   VerticalAlignment="Center" Width="16" 
+                                   TextAlignment="Center" IsEnabled="False" />
+                        <Button Content="-" Width="16" Command="{Binding DecreaseRoundByClick}"/>
+                        <Button Content="+" Width="16" Command="{Binding IncreaseRoundByClick}"/>
+                    </StackPanel>
+                </Border>
+                <Label Content="знаков" VerticalContentAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Label Content="Коэффициент" VerticalContentAlignment="Center"/>
+                <TextBox x:Name="tbCoefficient" Text="{Binding InputMultiplier, UpdateSourceTrigger=PropertyChanged}" 
+                         VerticalContentAlignment="Center" Width="48" TextAlignment="Center"/>
+            </StackPanel>
+        </WrapPanel>
+        <DataGrid Grid.Row="1" Height="Auto" ItemsSource="{Binding PSumItems}" 
+                  AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Имя параметра" Binding="{Binding  PName}" Width="*" IsReadOnly="True"/>
+                <DataGridTemplateColumn Header="Сумма значений" Width="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="tbRoundedSum" Grid.Column="0">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource RoundConverter}">
+                                            <Binding Path="ValueSum"/>
+                                            <Binding Path="DataContext.RoundBy" 
+                                                     RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+
+                                <Button Grid.Column="1" Content="Copy" Width="32"
+                                        Command="{Binding DataContext.CopyToClipboard, 
+                                    RelativeSource={RelativeSource AncestorType=Window}}">
+                                    <Button.CommandParameter>
+                                        <MultiBinding Converter="{StaticResource RoundConverter}">
+                                            <Binding Path="ValueSum"/>
+                                            <Binding Path="DataContext.RoundBy" 
+                                                     RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                        </MultiBinding>
+                                    </Button.CommandParameter>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                    
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="С коэффициентом" Width="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="tbMultipliedSum" Grid.Column="0">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource MultiplyConverter}">
+                                            <Binding Path="ValueSum"/>
+                                            <Binding Path="DataContext.Multiplier" 
+                                                     RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                            <Binding Path="DataContext.RoundBy" 
+                                                     RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+
+                                <Button Grid.Column="1" Content="Copy" Width="32"
+                                        Command="{Binding DataContext.CopyToClipboard, 
+                                    RelativeSource={RelativeSource AncestorType=Window}}">
+                                    <Button.CommandParameter>
+                                        <MultiBinding Converter="{StaticResource MultiplyConverter}">
+                                            <Binding Path="ValueSum"/>
+                                            <Binding Path="DataContext.Multiplier" 
+                                                     RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                            <Binding Path="DataContext.RoundBy" 
+                                                     RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                        </MultiBinding>
+                                    </Button.CommandParameter>
+
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Ед. изм." Binding="{Binding  Unit}" Width="60" IsReadOnly="True"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>
